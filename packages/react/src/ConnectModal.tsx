@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { AboutView } from './AboutView.tsx';
 import { useAiConnect } from './AiConnectProvider.tsx';
+import { askWalletAgain } from './connect/askWallet.ts';
 import { ConnectChoices } from './connect/ConnectChoices.tsx';
 import { ConnectRing } from './ConnectRing.tsx';
 import { refusalStep, walletWords } from './messages.ts';
@@ -36,9 +37,7 @@ function Step({ live, title, text, children }: { live: boolean; title: string; t
 
 function WalletStep() {
   const { client, state, messages, webMessages, failureMessages } = useAiConnect();
-  // The AI the visitor picked from the list, which a button that asks the wallet again keeps.
-  const [provider, setProvider] = useState<string>();
-  const connect = () => client.connect({ provider });
+  const connect = () => askWalletAgain(client);
   const words = walletWords(messages, namedWalletHost(client.walletHost, client.walletRoute));
   const connectButton = (
     <button type="button" className="aic-primary" onClick={connect}>
@@ -62,11 +61,7 @@ function WalletStep() {
       );
     }
     default:
-      return (
-        <ConnectChoices onConnect={setProvider}>
-          <p className="aic-hint">{webMessages.connect.text}</p>
-        </ConnectChoices>
-      );
+      return <ConnectChoices><p className="aic-hint">{webMessages.connect.text}</p></ConnectChoices>;
   }
 }
 

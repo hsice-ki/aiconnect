@@ -15,6 +15,7 @@ import type { ConnectOption } from './connectOptions.ts';
 import { linkTarget, useLocalAccess, walletStep } from '../walletStep.ts';
 import type { WalletLink } from '../walletStep.ts';
 import { AfterPick } from './AfterPick.tsx';
+import { askWallet } from './askWallet.ts';
 import { OptionMark } from './OptionMark.tsx';
 
 // What a row says, and the line under it: the wallet's row names the app where the wallet runs in it.
@@ -95,11 +96,9 @@ export interface ConnectChoicesProps {
   children?: ReactNode;
   // TensorPass's row stands out, once the free answers ended.
   leads?: boolean;
-  // Hears which AI a row asks the wallet for, undefined for the wallet's own row.
-  onConnect?: (provider: string | undefined) => void;
 }
 
-export function ConnectChoices({ children, leads = false, onConnect }: ConnectChoicesProps) {
+export function ConnectChoices({ children, leads = false }: ConnectChoicesProps) {
   const { client, state, webMessages } = useAiConnect();
   const [followed, setFollowed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -109,9 +108,7 @@ export function ConnectChoices({ children, leads = false, onConnect }: ConnectCh
     : walletOptions(client.webAccounts, client.walletOpensOnAccount);
   const pick = (option: ConnectOption) => {
     if (!missing) {
-      const provider = option === WALLET_OPTION ? undefined : option.id;
-      onConnect?.(provider);
-      void client.connect({ provider });
+      void askWallet(client, option === WALLET_OPTION ? undefined : option.id);
     } else if (option.account) {
       void client.signIn(option.account);
     } else {
